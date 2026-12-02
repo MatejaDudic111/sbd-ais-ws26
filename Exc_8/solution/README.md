@@ -1,5 +1,7 @@
 # Exercise 8 – The Crash Report, Live
+
 ### Mateja Dudic ###
+
 ## 1. Architecture decision
 
 I chose **Architecture B – Alert early, correct later**.
