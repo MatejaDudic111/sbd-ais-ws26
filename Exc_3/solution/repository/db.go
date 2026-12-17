@@ -2,13 +2,10 @@ package repository
 
 import (
 	"ordersystem/model"
-	"sync"
 	"time"
 )
 
 type DatabaseHandler struct {
-	// mu guards drinks and orders against concurrent requests
-	mu sync.RWMutex
 	// drinks represent all available drinks
 	drinks []model.Drink
 	// orders serves as order history
@@ -36,22 +33,16 @@ func NewDatabaseHandler() *DatabaseHandler {
 }
 
 func (db *DatabaseHandler) GetDrinks() []model.Drink {
-	db.mu.RLock()
-	defer db.mu.RUnlock()
 	return db.drinks
 }
 
 func (db *DatabaseHandler) GetOrders() []model.Order {
-	db.mu.RLock()
-	defer db.mu.RUnlock()
 	return db.orders
 }
 
-// GetTotalledOrders calculates the total orders
-// key = DrinkID, value = Amount of orders
 func (db *DatabaseHandler) GetTotalledOrders() map[uint64]uint64 {
-	db.mu.RLock()
-	defer db.mu.RUnlock()
+	// calculate total orders
+	// key = DrinkID, value = Amount of orders
 	totalledOrders := make(map[uint64]uint64)
 	for _, order := range db.orders {
 		totalledOrders[order.DrinkID] += order.Amount
@@ -59,12 +50,6 @@ func (db *DatabaseHandler) GetTotalledOrders() map[uint64]uint64 {
 	return totalledOrders
 }
 
-// AddOrder adds an order to the orders slice
 func (db *DatabaseHandler) AddOrder(order *model.Order) {
-	if order.CreatedAt.IsZero() {
-		order.CreatedAt = time.Now()
-	}
-	db.mu.Lock()
-	defer db.mu.Unlock()
 	db.orders = append(db.orders, *order)
 }
